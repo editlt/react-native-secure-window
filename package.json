@@ -1,0 +1,27 @@
+{
+  "name": "react-native-secure-window",
+  "version": "1.0.0",
+  "description": "Hide views from screenshots and screen recordings on iOS and Android. No Expo required.",
+  "main": "index.js",
+  "react-native": "index.js",
+  "files": [
+    "index.js",
+    "ios",
+    "android",
+    "react-native-secure-window.podspec",
+    "react-native.config.js",
+    "README.md"
+  ],
+  "keywords": [
+    "react-native",
+    "screenshot",
+    "screen-capture",
+    "secure",
+    "FLAG_SECURE"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  }
+}
