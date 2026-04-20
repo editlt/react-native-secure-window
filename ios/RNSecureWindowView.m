@@ -38,20 +38,34 @@
   });
 }
 
+- (CALayer *)findSecureCanvasLayer {
+  NSArray<CALayer *> *sublayers = self.secureField.layer.sublayers;
+  if (sublayers.count == 0) return nil;
+
+  for (CALayer *layer in sublayers) {
+    UIView *view = nil;
+    if ([layer.delegate isKindOfClass:[UIView class]]) {
+      view = (UIView *)layer.delegate;
+    }
+    NSString *className = view ? NSStringFromClass([view class]) : NSStringFromClass([layer class]);
+    if ([className containsString:@"CanvasView"] || [className containsString:@"TextLayoutCanvas"]) {
+      return layer;
+    }
+  }
+
+  if (@available(iOS 17.0, *)) {
+    return sublayers.lastObject;
+  }
+  return sublayers.firstObject;
+}
+
 - (void)applySecureWithRetries:(NSInteger)retries {
   if (self.securityApplied) return;
 
   self.secureField.frame = self.bounds;
   self.secureField.secureTextEntry = YES;
 
-  NSArray<CALayer *> *sublayers = self.secureField.layer.sublayers ?: @[];
-  CALayer *target = nil;
-  if (@available(iOS 17.0, *)) {
-    target = sublayers.lastObject ?: sublayers.firstObject;
-  } else {
-    target = sublayers.firstObject ?: sublayers.lastObject;
-  }
-
+  CALayer *target = [self findSecureCanvasLayer];
   CALayer *superLayer = self.layer.superlayer;
   if (target == nil || superLayer == nil) {
     if (retries > 0) {
@@ -80,8 +94,13 @@
 }
 
 - (BOOL)isBeingCaptured {
-  for (UIScreen *screen in UIScreen.screens) {
-    if (screen.isCaptured) return YES;
+  @try {
+    NSArray<UIScreen *> *screens = UIScreen.screens;
+    for (UIScreen *screen in screens) {
+      if (screen.isCaptured) return YES;
+    }
+  } @catch (__unused NSException *e) {
+    return NO;
   }
   return NO;
 }

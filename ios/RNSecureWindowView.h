@@ -1,4 +1,4 @@
-#import <React/RCTView.h>
+#import <UIKit/UIKit.h>
 
-@interface RNSecureWindowView : RCTView
+@interface RNSecureWindowView : UIView
 @end
